@@ -26,6 +26,7 @@ interface TrilhaGameProps {
   soundOn: boolean;
   onStateChange: (state: TrilhaGameState) => void;
   onToggleSound: () => void;
+  onOpenSettings: () => void;
   onOpenRules: () => void;
   onBack: () => void;
   onChangeSetup: () => void;
@@ -42,6 +43,7 @@ export function TrilhaGame({
   soundOn,
   onStateChange,
   onToggleSound,
+  onOpenSettings,
   onOpenRules,
   onBack,
   onChangeSetup,
@@ -159,7 +161,7 @@ export function TrilhaGame({
     const flying = isPlayerFlying(state, pIdx, rules);
 
     return (
-      <div className={`player-tray ${isActive ? 'active-turn' : ''}`}>
+      <div className={`player-tray tall ${isActive ? 'active-turn' : ''}`}>
         <div className="player-tray-left">
           <span
             className="player-dot"
@@ -168,12 +170,12 @@ export function TrilhaGame({
               border: `1.5px solid ${spec.stroke}`,
             }}
           />
-          <div style={{ minWidth: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap' }}>
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <div className="player-tray-name-row">
               <span className="player-tray-name">{player.name}</span>
               {isActive && (
                 <span className="turn-chip">
-                  {state.phase === 'removing' ? 'Remova 1 peça!' : 'Sua vez'}
+                  {state.phase === 'removing' ? 'Remova 1!' : 'Sua vez'}
                 </span>
               )}
               {flying && (
@@ -182,12 +184,14 @@ export function TrilhaGame({
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: 3,
+                    height: 20,
                     fontSize: '0.72rem',
                     fontWeight: 800,
-                    padding: '2px 7px',
+                    padding: '0 7px',
                     borderRadius: 999,
                     background: '#FCE068',
                     color: '#4A3405',
+                    flexShrink: 0,
                   }}
                 >
                   <Feather size={11} />
@@ -195,31 +199,36 @@ export function TrilhaGame({
                 </span>
               )}
             </div>
-            {unplaced > 0 && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 3, marginTop: 4 }}>
-                {Array.from({ length: unplaced }).map((_, i) => (
+            <div className="player-tray-subrow" style={{ gap: 3 }}>
+              {unplaced > 0 ? (
+                Array.from({ length: unplaced }).map((_, i) => (
                   <span
                     key={i}
                     style={{
-                      width: 10,
-                      height: 10,
+                      width: 9,
+                      height: 9,
                       borderRadius: '50%',
                       background: spec.main,
                       border: `1px solid ${spec.stroke}`,
+                      flexShrink: 0,
                       display: 'inline-block',
                     }}
                   />
-                ))}
-              </div>
-            )}
+                ))
+              ) : (
+                <span style={{ fontSize: '0.73rem', color: 'var(--ink-muted)', opacity: 0.78 }}>
+                  {flying ? 'Voo livre ativo' : 'Fase de movimento'}
+                </span>
+              )}
+            </div>
           </div>
         </div>
 
-        <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--ink-muted)', textAlign: 'right' }}>
+        <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--ink-muted)', textAlign: 'right', flexShrink: 0, whiteSpace: 'nowrap' }}>
           {unplaced > 0 ? (
             <span>Faltam {unplaced}</span>
           ) : (
-            <span>{onBoard} no tabuleiro</span>
+            <span>{onBoard} peças</span>
           )}
         </div>
       </div>
@@ -253,6 +262,7 @@ export function TrilhaGame({
         canUndo={state.history.length > 0}
         onBack={onBack}
         onUndo={handleUndo}
+        onOpenSettings={onOpenSettings}
         onOpenRules={onOpenRules}
         onToggleSound={onToggleSound}
         onRestart={() => (state.history.length > 0 ? setConfirmRestart(true) : handleRestartConfirmed())}
@@ -482,7 +492,7 @@ export function TrilhaGame({
         {renderTray(0)}
 
         <div className={`status-strip ${state.phase === 'removing' ? 'gold' : ''}`}>
-          {statusText}
+          <span className="status-strip-text">{statusText}</span>
         </div>
       </main>
 

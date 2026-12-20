@@ -201,6 +201,25 @@ input:focus-visible {
   width: 40px;
 }
 
+.game-top-title {
+  padding: 5px 15px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  white-space: nowrap;
+}
+
+.game-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.game-back-label {
+  font-size: 0.86rem;
+}
+
 /* Primary action CTA */
 .btn-primary {
   display: inline-flex;
@@ -641,31 +660,51 @@ input:focus-visible {
 }
 
 .board-sizer {
-  width: min(94vw, calc(100dvh - 236px), 600px);
-  height: min(94vw, calc(100dvh - 236px), 600px);
-  min-width: 280px;
-  min-height: 280px;
+  width: min(94vw, calc(100dvh - 252px), 600px);
+  height: min(94vw, calc(100dvh - 252px), 600px);
+  min-width: 270px;
+  min-height: 270px;
+  flex-shrink: 0;
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .board-sizer.ludo-sizer {
-  width: min(95vw, calc(100dvh - 252px), 580px);
-  height: min(95vw, calc(100dvh - 252px), 580px);
+  width: min(95vw, calc(100dvh - 264px), 580px);
+  height: min(95vw, calc(100dvh - 264px), 580px);
 }
 
-/* Player Tray Banner above & below the board */
+/* Player Tray Banner above & below the board — fixed height so the board never jumps */
 .player-tray {
   width: min(94vw, 600px);
+  height: 50px;
+  min-height: 50px;
+  max-height: 50px;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 9px 14px;
+  padding: 0 14px;
   border-radius: 14px;
   background: rgba(250, 246, 237, 0.9);
   border: 2px solid rgba(179, 137, 83, 0.65);
   box-shadow: 0 6px 16px rgba(24, 12, 4, 0.3);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.player-tray.tall {
+  height: 58px;
+  min-height: 58px;
+  max-height: 58px;
+}
+
+.player-tray.ludo-action-bar {
+  width: min(95vw, 580px);
+  height: 78px;
+  min-height: 78px;
+  max-height: 78px;
+  padding: 0 12px;
 }
 
 .player-tray.active-turn {
@@ -681,37 +720,78 @@ input:focus-visible {
   align-items: center;
   gap: 10px;
   min-width: 0;
+  flex: 1;
+}
+
+.player-tray-name-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 22px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.player-tray-subrow {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 18px;
+  margin-top: 2px;
+  overflow: hidden;
+  white-space: nowrap;
 }
 
 .player-tray-name {
   font-weight: 700;
-  font-size: 0.96rem;
+  font-size: 0.95rem;
+  line-height: 22px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .turn-chip {
-  font-size: 0.74rem;
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  font-size: 0.72rem;
   font-weight: 800;
-  padding: 3px 9px;
+  padding: 0 8px;
   border-radius: 999px;
   background: var(--parlor-green);
   color: #FFFFFF;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .status-strip {
   width: min(94vw, 600px);
-  padding: 8px 14px;
+  height: 46px;
+  min-height: 46px;
+  max-height: 46px;
+  flex-shrink: 0;
+  padding: 0 12px;
   border-radius: 12px;
   background: rgba(25, 14, 6, 0.65);
   border: 1px solid rgba(240, 217, 181, 0.32);
   color: #FAF3E3;
-  font-size: 0.88rem;
+  font-size: 0.84rem;
   font-weight: 600;
+  line-height: 1.22;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   text-align: center;
+  overflow: hidden;
   backdrop-filter: blur(4px);
+}
+
+.status-strip-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .status-strip.alert {
@@ -786,6 +866,30 @@ input:focus-visible {
 }
 
 @media (max-width: 520px) {
+  .game-top-bar {
+    padding-left: 10px;
+    padding-right: 10px;
+    gap: 6px;
+  }
+  .game-top-bar .icon-btn {
+    height: 36px;
+    min-width: 36px;
+    border-radius: 10px;
+  }
+  .game-top-bar .icon-btn-square {
+    width: 36px;
+  }
+  .game-top-bar .game-back-btn {
+    padding: 0 9px;
+    gap: 4px;
+  }
+  .game-top-actions {
+    gap: 4px;
+  }
+  .game-top-title {
+    padding: 4px 12px;
+    font-size: 0.94rem;
+  }
   .games-grid {
     gap: 11px;
   }
@@ -799,6 +903,16 @@ input:focus-visible {
   .setup-mini-board {
     width: 64px;
     height: 64px;
+  }
+}
+
+@media (max-width: 385px) {
+  .game-back-label {
+    display: none;
+  }
+  .game-top-bar .game-back-btn {
+    padding: 0;
+    width: 36px;
   }
 }
 

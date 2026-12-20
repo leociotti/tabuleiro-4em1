@@ -22,6 +22,7 @@ interface ChessGameProps {
   soundOn: boolean;
   onStateChange: (state: ChessGameState) => void;
   onToggleSound: () => void;
+  onOpenSettings: () => void;
   onOpenRules: () => void;
   onBack: () => void;
   onChangeSetup: () => void;
@@ -43,6 +44,7 @@ export function ChessGame({
   soundOn,
   onStateChange,
   onToggleSound,
+  onOpenSettings,
   onOpenRules,
   onBack,
   onChangeSetup,
@@ -205,7 +207,7 @@ export function ChessGame({
     const adv = pIdx === 0 ? snapshot.materialDiff : -snapshot.materialDiff;
 
     return (
-      <div className={`player-tray ${isActive ? 'active-turn' : ''}`}>
+      <div className={`player-tray tall ${isActive ? 'active-turn' : ''}`}>
         <div className="player-tray-left">
           <span
             className="player-dot"
@@ -214,25 +216,31 @@ export function ChessGame({
               border: `1.5px solid ${spec.stroke}`,
             }}
           />
-          <div style={{ minWidth: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <div className="player-tray-name-row">
               <span className="player-tray-name">{player.name}</span>
               {isActive && <span className="turn-chip">Sua vez</span>}
             </div>
-            {captured.length > 0 && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 1, marginTop: 2, flexWrap: 'wrap' }}>
-                {captured.slice(0, 12).map((p, i) => (
-                  <span key={`${p}-${i}`} style={{ width: 16, height: 16, display: 'inline-block' }}>
-                    <ChessPieceSVG type={p} spec={oppSpec} size={16} />
-                  </span>
-                ))}
-                {adv > 0 && (
-                  <span style={{ fontSize: '0.74rem', fontWeight: 800, color: 'var(--parlor-green-dark)', marginLeft: 4 }}>
-                    +{adv}
-                  </span>
-                )}
-              </div>
-            )}
+            <div className="player-tray-subrow">
+              {captured.length > 0 ? (
+                <>
+                  {captured.slice(0, 12).map((p, i) => (
+                    <span key={`${p}-${i}`} style={{ width: 15, height: 15, flexShrink: 0, display: 'inline-block' }}>
+                      <ChessPieceSVG type={p} spec={oppSpec} size={15} />
+                    </span>
+                  ))}
+                  {adv > 0 && (
+                    <span style={{ fontSize: '0.74rem', fontWeight: 800, color: 'var(--parlor-green-dark)', marginLeft: 4 }}>
+                      +{adv}
+                    </span>
+                  )}
+                </>
+              ) : (
+                <span style={{ fontSize: '0.73rem', color: 'var(--ink-muted)', opacity: 0.72 }}>
+                  {spec.name}
+                </span>
+              )}
+            </div>
           </div>
         </div>
 
@@ -249,6 +257,7 @@ export function ChessGame({
               fontWeight: 800,
               fontVariantNumeric: 'tabular-nums',
               fontSize: '0.92rem',
+              flexShrink: 0,
             }}
           >
             <Clock size={14} />
@@ -271,6 +280,7 @@ export function ChessGame({
         canUndo={state.moves.length > 0}
         onBack={onBack}
         onUndo={handleUndo}
+        onOpenSettings={onOpenSettings}
         onOpenRules={onOpenRules}
         onToggleSound={onToggleSound}
         onRestart={() => (state.moves.length > 0 ? setConfirmRestart(true) : handleRestartConfirmed())}
@@ -297,8 +307,8 @@ export function ChessGame({
                   height: '100%',
                   border: '2px solid #0E5A30',
                   display: 'grid',
-                  gridTemplateColumns: 'repeat(8, 1fr)',
-                  gridTemplateRows: 'repeat(8, 1fr)',
+                  gridTemplateColumns: 'repeat(8, minmax(0, 1fr))',
+                  gridTemplateRows: 'repeat(8, minmax(0, 1fr))',
                 }}
               >
                 {rowOrder.map((r, visualRow) =>
@@ -332,6 +342,9 @@ export function ChessGame({
                           position: 'relative',
                           width: '100%',
                           height: '100%',
+                          minWidth: 0,
+                          minHeight: 0,
+                          overflow: 'hidden',
                           background: bg,
                           display: 'flex',
                           alignItems: 'center',
@@ -429,9 +442,9 @@ export function ChessGame({
 
         <div
           className={`status-strip ${snapshot.inCheck && state.status === 'playing' ? 'alert' : ''}`}
-          style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}
+          style={{ justifyContent: 'space-between', gap: 10 }}
         >
-          <span style={{ textAlign: 'left' }}>
+          <span className="status-strip-text" style={{ textAlign: 'left', flex: 1 }}>
             {snapshot.inCheck && state.status === 'playing'
               ? `Xeque em ${config.players[snapshot.turn].name}!`
               : state.moves.length === 0

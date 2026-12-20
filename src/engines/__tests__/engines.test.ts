@@ -184,6 +184,24 @@ describe('Checkers engine (Damas Brasileiras)', () => {
       { r: 0, c: 7 },
     ]);
   });
+
+  it('immediately unlocks non-capture moves when mandatoryCapture is turned off mid-game', () => {
+    const state = emptyCheckers(0);
+    state.board[5][2] = { owner: 0, king: false };
+    state.board[4][1] = { owner: 1, king: false };
+    state.board[5][6] = { owner: 0, king: false };
+
+    // With mandatory capture ON: only the capture from (5,2)->(3,0) is legal
+    const strictMoves = getCheckersLegalMoves(state, rules);
+    expect(strictMoves.length).toBe(1);
+    expect(strictMoves[0].isCapture).toBe(true);
+
+    // Turning mandatoryCapture OFF mid-game immediately allows moving (5,6) or (5,2)->(4,3)
+    const relaxedRules = { ...rules, mandatoryCapture: false };
+    const relaxedMoves = getCheckersLegalMoves(state, relaxedRules);
+    expect(relaxedMoves.some((m) => m.isCapture)).toBe(true);
+    expect(relaxedMoves.some((m) => !m.isCapture && m.from.r === 5 && m.from.c === 6)).toBe(true);
+  });
 });
 
 describe('Ludo engine', () => {

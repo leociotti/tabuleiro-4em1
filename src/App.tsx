@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { GameId, MatchConfig } from './types';
+import type { AllRules, GameId, MatchConfig } from './types';
 import { HomeScreen } from './components/HomeScreen';
 import { SetupScreen } from './components/SetupScreen';
 import { RulesModal } from './components/RulesModal';
+import { InGameSettingsModal } from './components/InGameSettingsModal';
 import { ChessGame } from './games/ChessGame';
 import { CheckersGame } from './games/CheckersGame';
 import { LudoGame } from './games/LudoGame';
@@ -35,9 +36,12 @@ export function App() {
   const [screen, setScreen] = useState<Screen>({ view: 'home' });
   const [soundOn, setSoundOn] = useState<boolean>(() => isSoundEnabled());
   const [rulesModal, setRulesModal] = useState<{ game: GameId; allowTabs: boolean } | null>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [savedMatch, setSavedMatch] = useState<SavedMatch | null>(() => loadSavedMatch());
 
   const activeConfigRef = useRef<MatchConfig | null>(null);
+  const latestGameStateRef = useRef<unknown>(null);
+
   useEffect(() => {
     activeConfigRef.current = screen.view === 'play' ? screen.config : null;
   }, [screen]);
@@ -50,6 +54,7 @@ export function App() {
   }
 
   const handleStateChange = useCallback((gameState: unknown) => {
+    latestGameStateRef.current = gameState;
     const cfg = activeConfigRef.current;
     if (!cfg) return;
     if (isFinishedGameState(cfg.game, gameState)) {
@@ -59,22 +64,39 @@ export function App() {
     }
   }, []);
 
+  function handleUpdateLiveRules(nextRules: AllRules) {
+    setScreen((prev) => {
+      if (prev.view !== 'play') return prev;
+      const nextConfig: MatchConfig = { ...prev.config, rules: nextRules };
+      activeConfigRef.current = nextConfig;
+      if (latestGameStateRef.current && !isFinishedGameState(nextConfig.game, latestGameStateRef.current)) {
+        saveMatch(nextConfig, latestGameStateRef.current);
+      }
+      return { ...prev, config: nextConfig };
+    });
+  }
+
   function handleSelectGame(game: GameId) {
     playWoodTap(1.08);
+    setSettingsOpen(false);
     setScreen({ view: 'setup', game });
   }
 
   function handleStartMatch(config: MatchConfig) {
     clearSavedMatch();
     setSavedMatch(null);
+    setSettingsOpen(false);
     activeConfigRef.current = config;
+    latestGameStateRef.current = null;
     setScreen({ view: 'play', config, restoredState: null, matchKey: Date.now() });
   }
 
   function handleResumeSaved() {
     if (!savedMatch) return;
     playWoodTap(1.1);
+    setSettingsOpen(false);
     activeConfigRef.current = savedMatch.config;
+    latestGameStateRef.current = savedMatch.gameState;
     setScreen({
       view: 'play',
       config: savedMatch.config,
@@ -91,6 +113,7 @@ export function App() {
 
   function handleGoHome() {
     playWoodTap(0.95);
+    setSettingsOpen(false);
     activeConfigRef.current = null;
     setSavedMatch(loadSavedMatch());
     setScreen({ view: 'home' });
@@ -128,6 +151,7 @@ export function App() {
           soundOn={soundOn}
           onStateChange={handleStateChange}
           onToggleSound={handleToggleSound}
+          onOpenSettings={() => setSettingsOpen(true)}
           onOpenRules={() => setRulesModal({ game: 'chess', allowTabs: false })}
           onBack={handleGoHome}
           onChangeSetup={() =>
@@ -144,6 +168,7 @@ export function App() {
           soundOn={soundOn}
           onStateChange={handleStateChange}
           onToggleSound={handleToggleSound}
+          onOpenSettings={() => setSettingsOpen(true)}
           onOpenRules={() => setRulesModal({ game: 'checkers', allowTabs: false })}
           onBack={handleGoHome}
           onChangeSetup={() =>
@@ -160,6 +185,7 @@ export function App() {
           soundOn={soundOn}
           onStateChange={handleStateChange}
           onToggleSound={handleToggleSound}
+          onOpenSettings={() => setSettingsOpen(true)}
           onOpenRules={() => setRulesModal({ game: 'ludo', allowTabs: false })}
           onBack={handleGoHome}
           onChangeSetup={() =>
@@ -176,11 +202,21 @@ export function App() {
           soundOn={soundOn}
           onStateChange={handleStateChange}
           onToggleSound={handleToggleSound}
+          onOpenSettings={() => setSettingsOpen(true)}
           onOpenRules={() => setRulesModal({ game: 'trilha', allowTabs: false })}
           onBack={handleGoHome}
           onChangeSetup={() =>
             setScreen({ view: 'setup', game: 'trilha', previousConfig: screen.config })
           }
+        />
+      )}
+
+      {settingsOpen && screen.view === 'play' && (
+        <InGameSettingsModal
+          game={screen.config.game}
+          rules={screen.config.rules}
+          onChangeRules={handleUpdateLiveRules}
+          onClose={() => setSettingsOpen(false)}
         />
       )}
 

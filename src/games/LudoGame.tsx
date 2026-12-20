@@ -22,6 +22,7 @@ interface LudoGameProps {
   soundOn: boolean;
   onStateChange: (state: LudoGameState) => void;
   onToggleSound: () => void;
+  onOpenSettings: () => void;
   onOpenRules: () => void;
   onBack: () => void;
   onChangeSetup: () => void;
@@ -246,6 +247,7 @@ export function LudoGame({
   soundOn,
   onStateChange,
   onToggleSound,
+  onOpenSettings,
   onOpenRules,
   onBack,
   onChangeSetup,
@@ -516,6 +518,7 @@ export function LudoGame({
         game="ludo"
         soundOn={soundOn}
         onBack={onBack}
+        onOpenSettings={onOpenSettings}
         onOpenRules={onOpenRules}
         onToggleSound={onToggleSound}
         onRestart={() => setConfirmRestart(true)}
@@ -544,12 +547,14 @@ export function LudoGame({
                   display: 'flex',
                   alignItems: 'center',
                   gap: 6,
-                  padding: '6px 8px',
+                  height: 46,
+                  padding: '0 8px',
                   borderRadius: 11,
                   background: isActive ? '#FFFDF8' : 'rgba(250, 246, 237, 0.85)',
-                  border: isActive ? '2.5px solid var(--parlor-gold)' : '1.5px solid rgba(179, 137, 83, 0.65)',
+                  border: isActive ? '2px solid var(--parlor-gold)' : '2px solid rgba(179, 137, 83, 0.65)',
                   boxShadow: isActive ? '0 0 0 2px rgba(235,191,46,0.3)' : undefined,
                   minWidth: 0,
+                  overflow: 'hidden',
                 }}
               >
                 <span
@@ -765,16 +770,14 @@ export function LudoGame({
           </div>
         </div>
 
-        {/* Active player dice & action bar */}
+        {/* Active player dice & action bar — fixed height so the board never jumps */}
         <div
-          className="player-tray active-turn"
+          className="player-tray ludo-action-bar active-turn"
           style={{
-            width: 'min(95vw, 580px)',
-            padding: '10px 14px',
             borderColor: activeSpec.main,
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flex: 1, minWidth: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 11, flex: 1, minWidth: 0 }}>
             <TactileDie
               value={state.diceValue ?? displayDie}
               rolling={isRolling}
@@ -783,7 +786,7 @@ export function LudoGame({
               onRoll={handleRollDice}
             />
             <div style={{ minWidth: 0, flex: 1 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+              <div className="player-tray-name-row" style={{ gap: 6 }}>
                 <span
                   className="player-dot"
                   style={{
@@ -793,29 +796,34 @@ export function LudoGame({
                     border: `1.5px solid ${activeSpec.stroke}`,
                   }}
                 />
-                <span style={{ fontWeight: 800, fontSize: '0.95rem' }}>{activePlayer.name}</span>
+                <span className="player-tray-name" style={{ fontSize: '0.92rem' }}>
+                  {activePlayer.name}
+                </span>
                 {rules.safeStars && (
                   <span
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: 3,
-                      fontSize: '0.72rem',
+                      fontSize: '0.7rem',
                       color: 'var(--ink-muted)',
                       fontWeight: 600,
+                      flexShrink: 0,
                     }}
                   >
-                    <Star size={11} fill="#C89B22" color="#C89B22" />
+                    <Star size={10} fill="#C89B22" color="#C89B22" />
                     Seguras
                   </span>
                 )}
               </div>
               <p
+                className="status-strip-text"
                 style={{
-                  margin: '3px 0 0',
-                  fontSize: '0.84rem',
+                  margin: '2px 0 0',
+                  fontSize: '0.8rem',
                   color: 'var(--ink-muted)',
-                  lineHeight: 1.32,
+                  lineHeight: 1.24,
+                  height: 32,
                 }}
               >
                 {state.bannerMessage}
@@ -823,22 +831,22 @@ export function LudoGame({
             </div>
           </div>
 
-          {state.phase === 'rolling' && (
-            <button
-              type="button"
-              className="btn-primary"
-              disabled={isRolling || Boolean(hopOverride)}
-              onClick={handleRollDice}
-              style={{
-                padding: '10px 16px',
-                fontSize: '0.9rem',
-                flexShrink: 0,
-              }}
-            >
-              <Dices size={18} />
-              Rolar
-            </button>
-          )}
+          <button
+            type="button"
+            className="btn-primary"
+            disabled={state.phase !== 'rolling' || isRolling || Boolean(hopOverride)}
+            onClick={handleRollDice}
+            style={{
+              padding: '10px 14px',
+              minWidth: 88,
+              fontSize: '0.88rem',
+              flexShrink: 0,
+              opacity: state.phase !== 'rolling' ? 0.45 : 1,
+            }}
+          >
+            <Dices size={17} />
+            Rolar
+          </button>
         </div>
       </main>
 

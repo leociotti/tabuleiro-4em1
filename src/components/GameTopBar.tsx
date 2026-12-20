@@ -1,4 +1,4 @@
-import { ArrowLeft, BookOpen, RotateCcw, Undo2, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, BookOpen, RotateCcw, Settings, Undo2, Volume2, VolumeX } from 'lucide-react';
 import { GAME_META } from '../constants/colors';
 import type { GameId } from '../types';
 
@@ -9,6 +9,7 @@ interface GameTopBarProps {
   showUndo?: boolean;
   onBack: () => void;
   onUndo?: () => void;
+  onOpenSettings: () => void;
   onOpenRules: () => void;
   onToggleSound: () => void;
   onRestart: () => void;
@@ -21,30 +22,26 @@ export function GameTopBar({
   showUndo = false,
   onBack,
   onUndo,
+  onOpenSettings,
   onOpenRules,
   onToggleSound,
   onRestart,
 }: GameTopBarProps) {
   return (
-    <header className="top-bar" style={{ maxWidth: 720, margin: '0 auto' }}>
-      <button type="button" className="icon-btn" onClick={onBack}>
+    <header className="top-bar game-top-bar" style={{ maxWidth: 720, margin: '0 auto' }}>
+      <button
+        type="button"
+        className="icon-btn game-back-btn"
+        onClick={onBack}
+        aria-label="Voltar aos 4 jogos"
+      >
         <ArrowLeft size={18} />
-        <span style={{ fontSize: '0.86rem' }}>Jogos</span>
+        <span className="game-back-label">Jogos</span>
       </button>
 
-      <div
-        className="parlor-badge"
-        style={{
-          padding: '5px 16px',
-          fontFamily: 'var(--font-display)',
-          fontWeight: 700,
-          fontSize: '1.05rem',
-        }}
-      >
-        {GAME_META[game].title}
-      </div>
+      <div className="parlor-badge game-top-title">{GAME_META[game].title}</div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+      <div className="game-top-actions">
         {showUndo && onUndo && (
           <button
             type="button"
@@ -54,9 +51,18 @@ export function GameTopBar({
             aria-label="Desfazer última jogada"
             title="Desfazer"
           >
-            <Undo2 size={18} />
+            <Undo2 size={17} />
           </button>
         )}
+        <button
+          type="button"
+          className="icon-btn icon-btn-square"
+          onClick={onOpenSettings}
+          aria-label="Alterar regras da partida"
+          title="Regras da partida"
+        >
+          <Settings size={17} />
+        </button>
         <button
           type="button"
           className="icon-btn icon-btn-square"
@@ -64,7 +70,7 @@ export function GameTopBar({
           aria-label="Como jogar"
           title="Como jogar"
         >
-          <BookOpen size={18} />
+          <BookOpen size={17} />
         </button>
         <button
           type="button"
@@ -73,7 +79,7 @@ export function GameTopBar({
           aria-label={soundOn ? 'Desativar som' : 'Ativar som'}
           title={soundOn ? 'Som ligado' : 'Mudo'}
         >
-          {soundOn ? <Volume2 size={18} /> : <VolumeX size={18} />}
+          {soundOn ? <Volume2 size={17} /> : <VolumeX size={17} />}
         </button>
         <button
           type="button"
@@ -82,7 +88,7 @@ export function GameTopBar({
           aria-label="Reiniciar partida"
           title="Reiniciar"
         >
-          <RotateCcw size={18} />
+          <RotateCcw size={17} />
         </button>
       </div>
     </header>

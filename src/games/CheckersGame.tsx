@@ -22,6 +22,7 @@ interface CheckersGameProps {
   soundOn: boolean;
   onStateChange: (state: CheckersGameState) => void;
   onToggleSound: () => void;
+  onOpenSettings: () => void;
   onOpenRules: () => void;
   onBack: () => void;
   onChangeSetup: () => void;
@@ -116,6 +117,7 @@ export function CheckersGame({
   soundOn,
   onStateChange,
   onToggleSound,
+  onOpenSettings,
   onOpenRules,
   onBack,
   onChangeSetup,
@@ -145,6 +147,13 @@ export function CheckersGame({
     }
     return set;
   }, [legalMoves]);
+
+  // Clear selection cleanly if mid-game rule changes invalidate the selected piece
+  useEffect(() => {
+    if (selected && !state.activeChain && !movableOrigins.has(`${selected.r},${selected.c}`)) {
+      setSelected(null);
+    }
+  }, [selected, state.activeChain, movableOrigins]);
 
   useEffect(() => {
     onStateChange(state);
@@ -243,17 +252,17 @@ export function CheckersGame({
               border: `1.5px solid ${spec.stroke}`,
             }}
           />
-          <div style={{ display: 'flex', alignItems: 'center', gap: 7, minWidth: 0 }}>
+          <div className="player-tray-name-row">
             <span className="player-tray-name">{player.name}</span>
             {isActive && <span className="turn-chip">Sua vez</span>}
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: '0.84rem', fontWeight: 700, color: 'var(--ink-muted)' }}>
-          <span>{pieceCounts[pIdx]} no tabuleiro</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.82rem', fontWeight: 700, color: 'var(--ink-muted)', flexShrink: 0, whiteSpace: 'nowrap' }}>
+          <span>{pieceCounts[pIdx]} peças</span>
           {state.capturedCount[pIdx] > 0 && (
             <span style={{ color: 'var(--parlor-green-dark)' }}>
-              +{state.capturedCount[pIdx]} cap.
+              +{state.capturedCount[pIdx]}
             </span>
           )}
         </div>
@@ -273,6 +282,7 @@ export function CheckersGame({
         canUndo={state.history.length > 0}
         onBack={onBack}
         onUndo={handleUndo}
+        onOpenSettings={onOpenSettings}
         onOpenRules={onOpenRules}
         onToggleSound={onToggleSound}
         onRestart={() => (state.history.length > 0 ? setConfirmRestart(true) : handleRestartConfirmed())}
@@ -299,8 +309,8 @@ export function CheckersGame({
                   height: '100%',
                   border: '2px solid #0E5A30',
                   display: 'grid',
-                  gridTemplateColumns: 'repeat(8, 1fr)',
-                  gridTemplateRows: 'repeat(8, 1fr)',
+                  gridTemplateColumns: 'repeat(8, minmax(0, 1fr))',
+                  gridTemplateRows: 'repeat(8, minmax(0, 1fr))',
                 }}
               >
                 {rowOrder.map((r, visualRow) =>
@@ -336,6 +346,9 @@ export function CheckersGame({
                           position: 'relative',
                           width: '100%',
                           height: '100%',
+                          minWidth: 0,
+                          minHeight: 0,
+                          overflow: 'hidden',
                           background: bg,
                           display: 'flex',
                           alignItems: 'center',
@@ -413,9 +426,9 @@ export function CheckersGame({
 
         <div
           className={`status-strip ${mandatoryNow ? 'gold' : ''}`}
-          style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}
+          style={{ justifyContent: 'space-between', gap: 10 }}
         >
-          <span style={{ textAlign: 'left' }}>
+          <span className="status-strip-text" style={{ textAlign: 'left', flex: 1 }}>
             {state.activeChain
               ? `Captura múltipla! Toque no próximo salto de ${config.players[state.turn].name}`
               : mandatoryNow
